@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clock">
+<title>Clock</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: #111;
+    color: #eee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 6px;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Shrinks to the width of the time so the date can left-align to it. */
+  #wrap { width: -moz-fit-content; width: fit-content; }
+  #clock {
+    font-size: 84px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  #seconds {
+    font-size: 0.4em;
+    opacity: 0.25;
+    margin-left: 0.12em;
+    font-weight: 400;
+  }
+  #date {
+    margin-top: 4px;
+    font-size: 20px;
+    text-align: left;
+    opacity: 0.5;
+    font-weight: 400;
+  }
+</style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="clock"><span id="hm">--:--</span><span id="seconds">--</span></div>
+    <div id="date">----------</div>
+  </div>
+
+  <script>
+    var hm = document.getElementById('hm');
+    var ss = document.getElementById('seconds');
+    var dateEl = document.getElementById('date');
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+    function tick() {
+      var d = new Date();
+      hm.textContent = pad(d.getHours()) + ' ' + pad(d.getMinutes());
+      ss.textContent = pad(d.getSeconds());
+      dateEl.textContent =
+        d.getFullYear() + ' · ' + pad(d.getMonth() + 1) + ' · ' + pad(d.getDate());
+    }
+
+    // Paint immediately, then re-align to the top of each wall-clock second.
+    function schedule() {
+      tick();
+      setTimeout(schedule, 1000 - (Date.now() % 1000));
+    }
+    schedule();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function (e) {
+          console.warn('SW registration failed:', e);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
